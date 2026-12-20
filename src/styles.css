@@ -23,7 +23,7 @@ button { cursor: pointer; }
 .app-shell { --bottom-panel-height: 280px; height: 100vh; display: grid; grid-template-rows: 52px minmax(220px, 1fr) 6px var(--bottom-panel-height); background: #101115; }
 .header { height: 52px; display: flex; align-items: center; padding: 0 12px; border-bottom: 1px solid var(--line); background: #15171b; gap: 10px; }
 .brand { display: flex; align-items: center; gap: 9px; min-width: 238px; }
-.brand-mark { width: 28px; height: 28px; display: grid; place-items: center; color: #f1b76b; border: 1px solid #5a4a35; background: #24201a; border-radius: 6px; }
+.brand-mark { width: 32px; height: 30px; display: block; object-fit: contain; }
 .brand-name { font-weight: 750; letter-spacing: 0.2px; }
 .header-actions { display: flex; gap: 7px; margin-left: auto; }
 .btn { height: 34px; border: 1px solid #343841; border-radius: 5px; background: #22252b; color: #e7e9ed; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; }

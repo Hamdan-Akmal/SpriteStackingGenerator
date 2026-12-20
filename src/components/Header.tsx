@@ -14,7 +14,7 @@ export default function Header({ onImport, onReset, onGenerate, onExport, canGen
   return (
     <header className="header">
       <div className="brand">
-        <div className="brand-mark"><Sparkles size={15} /></div>
+        <img className="brand-mark" src={`${import.meta.env.BASE_URL}stackforge-logo.png`} alt="StackForge logo" />
         <span className="brand-name">StackForge</span>
       </div>
       <div className="header-actions">
