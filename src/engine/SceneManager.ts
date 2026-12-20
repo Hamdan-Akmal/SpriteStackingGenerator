@@ -19,6 +19,7 @@ export class SceneManager {
   private baseCameraDistance = 1
   private lastReportedCamera: OrbitCameraState | null = null
   onCameraChange: ((state: OrbitCameraState) => void) | null = null
+  onRendererError: ((message: string | null) => void) | null = null
 
   constructor(container: HTMLElement) {
     this.container = container
@@ -28,6 +29,8 @@ export class SceneManager {
     this.renderer.shadowMap.enabled = true
     this.renderer.shadowMap.type = THREE.PCFShadowMap
     this.renderer.localClippingEnabled = true
+    this.renderer.domElement.addEventListener('webglcontextlost', this.handleContextLost)
+    this.renderer.domElement.addEventListener('webglcontextrestored', this.handleContextRestored)
     this.container.appendChild(this.renderer.domElement)
 
     this.scene = new THREE.Scene()
@@ -204,6 +207,15 @@ export class SceneManager {
     this.onCameraChange(state)
   }
 
+  private handleContextLost = (event: Event) => {
+    event.preventDefault()
+    this.onRendererError?.('The WebGL context was lost. Wait for the browser to restore it, or refresh the page.')
+  }
+
+  private handleContextRestored = () => {
+    this.onRendererError?.(null)
+  }
+
   resize = () => {
     const width = Math.max(this.container.clientWidth, 1)
     const height = Math.max(this.container.clientHeight, 1)
@@ -222,6 +234,8 @@ export class SceneManager {
 
   dispose() {
     cancelAnimationFrame(this.frameId)
+    this.renderer.domElement.removeEventListener('webglcontextlost', this.handleContextLost)
+    this.renderer.domElement.removeEventListener('webglcontextrestored', this.handleContextRestored)
     this.controls.removeEventListener('change', this.handleCameraChange)
     this.controls.dispose()
     this.renderer.dispose()

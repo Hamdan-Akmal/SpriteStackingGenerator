@@ -37,4 +37,19 @@ The diagnostics show the original model from the viewport, top-down and side cam
 npm run build
 ```
 
+## Production build and GitHub Pages
+
+Install the locked dependencies and run the local development server:
+
+```sh
+npm ci
+npm run dev
+```
+
+Create a production build with `npm run build`. The build runs the TypeScript project checks and writes the static site to `dist/`. Its base path is derived from `GITHUB_REPOSITORY` in GitHub Actions; local builds use this repository's `SpriteStackingGenerator` Pages path. ZIP packaging is loaded only when a ZIP export is requested.
+
+The included GitHub Actions workflow deploys pushes to `main` and can also be started manually from the Actions tab. In the repository's **Settings → Pages**, set the build and deployment source to **GitHub Actions**. The first deployment will be available at `https://hamdan-akmal.github.io/SpriteStackingGenerator/`.
+
+StackForge processes imported models in the browser and does not require a backend. Use a current Chrome, Edge, or Firefox release with WebGL enabled; hardware acceleration is recommended. GLTF models that reference external files should be imported with their companion files selected together.
+
 The primary regression model `old_man_psx.glb` is imported locally from the workspace owner's Downloads folder during browser verification; it is not copied into the project.

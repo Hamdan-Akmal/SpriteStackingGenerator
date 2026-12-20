@@ -58,9 +58,11 @@ export class ModelLoader {
     const url = URL.createObjectURL(primary)
     const manager = new THREE.LoadingManager()
     const objectUrls = new Map<string, string>()
+    const fileUrls = new Set<string>()
 
     for (const file of files) {
       const fileUrl = URL.createObjectURL(file)
+      fileUrls.add(fileUrl)
       objectUrls.set(file.name, fileUrl)
       objectUrls.set(file.name.replace(/^.*[\\/]/, ''), fileUrl)
     }
@@ -84,6 +86,7 @@ export class ModelLoader {
       }
     } finally {
       URL.revokeObjectURL(url)
+      fileUrls.forEach((fileUrl) => URL.revokeObjectURL(fileUrl))
     }
 
     object.updateMatrixWorld(true)

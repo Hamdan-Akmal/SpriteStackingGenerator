@@ -50,6 +50,7 @@ const ModelViewer = forwardRef<ModelViewerHandle, Props>(({ settings, onModelLoa
   const [wireframe, setWireframe] = useState(false)
   const [loading, setLoading] = useState(false)
   const [hasModel, setHasModel] = useState(false)
+  const [rendererError, setRendererError] = useState<string | null>(null)
 
   useEffect(() => {
     onCameraChangeRef.current = onCameraChange
@@ -57,7 +58,15 @@ const ModelViewer = forwardRef<ModelViewerHandle, Props>(({ settings, onModelLoa
 
   useEffect(() => {
     if (!hostRef.current) return
-    const scene = new SceneManager(hostRef.current)
+    let scene: SceneManager
+    try {
+      scene = new SceneManager(hostRef.current)
+    } catch (reason) {
+      const details = reason instanceof Error ? ` Details: ${reason.message}` : ''
+      onError(`StackForge needs WebGL to render 3D models. Enable hardware acceleration or try a browser with WebGL support.${details}`)
+      return
+    }
+    scene.onRendererError = setRendererError
     scene.onCameraChange = (state) => {
       if (!loadedRef.current) return
       viewportCameraChangeRef.current = true
@@ -72,7 +81,7 @@ const ModelViewer = forwardRef<ModelViewerHandle, Props>(({ settings, onModelLoa
       scene.dispose()
       loader.disposeAll()
     }
-  }, [])
+  }, [onError])
 
   useEffect(() => {
     const scene = sceneRef.current
@@ -406,7 +415,15 @@ const ModelViewer = forwardRef<ModelViewerHandle, Props>(({ settings, onModelLoa
         <button className={wireframe ? 'active' : ''} title="Toggle wireframe" onClick={() => setWireframe((value) => !value)}><Box size={15} /></button>
         <button title="Fit model" onClick={fitPreview}><Rotate3D size={15} /></button>
       </div>
-      {!hasModel && !loading && (
+      {rendererError && (
+        <div className="empty-state">
+          <div className="empty-card renderer-error" role="alert">
+            <strong>WebGL unavailable</strong>
+            <span>{rendererError}</span>
+          </div>
+        </div>
+      )}
+      {!rendererError && !hasModel && !loading && (
         <div className="empty-state">
           <div className="empty-card">
             <Upload size={26} />

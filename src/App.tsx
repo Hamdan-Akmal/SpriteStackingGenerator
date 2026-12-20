@@ -14,7 +14,6 @@ import { SpriteSheetGenerator } from './engine/SpriteSheetGenerator'
 import { DIRECTION_DEFINITIONS, DirectionalGenerationEngine } from './engine/DirectionalGenerationEngine'
 import { getEffectiveRenderResolution } from './engine/RenderQuality'
 import { downloadBlob, downloadJson, downloadPng } from './utils/downloadUtils'
-import JSZip from 'jszip'
 import './styles.css'
 
 const defaultSettings: ProjectSettings = {
@@ -691,6 +690,7 @@ function App() {
   const exportZip = async () => {
     if (!sheetBlob && !directionalOutputs.length) return
     try {
+      const { default: JSZip } = await import('jszip')
       const zip = new JSZip()
       const name = modelInfo?.filename.replace(/\.[^.]+$/, '') ?? 'stackforge'
       if (settings.generationMode === 'eight-directions') {
